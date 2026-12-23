@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-eventos
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: api-eventos }
+  template:
+    metadata:
+      labels: { app: api-eventos }
+    spec:
+      containers:
+        - name: api
+          image: TU_REGISTRO/api-eventos:1.0
+          command: ["node", "--require", "@opentelemetry/auto-instrumentations-node/register", "index.js"]
+          ports:
+            - containerPort: 3002
+          env:
+            - name: OTEL_SERVICE_NAME
+              value: api-eventos
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://otel-collector:4318
+            - name: OTEL_LOGS_EXPORTER
+              value: none
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-eventos
+spec:
+  selector: { app: api-eventos }
+  ports:
+    - port: 3002
