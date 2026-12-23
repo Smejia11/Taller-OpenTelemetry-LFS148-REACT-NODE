@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Taller OpenTelemetry LFS148</title>
+<meta name="claude:search" content="Taller visual paso a paso, en español, de los seis ejercicios del curso LFS148 de OpenTelemetry, más un ejemplo propio con React y dos APIs de Node. Se avanza un paso a la vez: dibujo, texto corto, código para copiar y la salida que debe aparecer. Fondo blanco con dibujos en tinta azul y rojo, donde el rojo marca lo nuevo. Guía, tutorial, laboratorio.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eceef2);--mut:light-dark(#535a68,#a3abba);--blu:light-dark(#0b4f8a,#7db8ee);--red:light-dark(#c1121f,#ff7a80);--blf:light-dark(#e4eef7,#16283a);--ref:light-dark(#fde7e8,#3a171c);--lin:light-dark(#ccd3dc,#333b48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;overflow-x:clip}
+main,header{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+pre,.scroll{overflow-x:auto}code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+button{font:600 16px Literata,Georgia,serif;min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+b{color:var(--red);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding-top:22px}h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0}header p{margin:6px 0 14px;color:var(--mut)}
+#nav{display:flex;gap:6px;border-bottom:2px solid var(--ink)}
+#nav button{flex:none;border:0;background:none;color:var(--mut);padding:8px 14px}
+#nav button[aria-current]{background:var(--ink);color:var(--bg)}
+</style>
+<header><h1>Taller OpenTelemetry LFS148</h1><p>Un paso a la vez. En cada dibujo y en cada código, <b>lo rojo es lo nuevo</b>.</p><nav id="nav" class="scroll" aria-label="Ejercicios"></nav></header>
+<style>
+#dots{display:flex;flex-wrap:wrap;gap:4px;padding:14px 0}
+#dots button{width:44px;border:1.5px solid var(--lin);background:none;color:var(--ink)}
+#dots .ok{background:var(--blf);border-color:var(--blu)}#dots [aria-current]{background:var(--blu);border-color:var(--blu);color:var(--bg)}
+#top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:center}
+#pic{border:1.5px solid var(--lin);padding:10px}#pic svg,#pic img{display:block;width:100%;height:auto}
+h2{font-size:clamp(28px,3.4vw,42px);line-height:1.08;margin:0 0 12px;text-wrap:balance}#txt p{margin:0 0 12px;max-width:60ch}
+#go{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}#go button{padding:0 20px;border:1.5px solid var(--ink);background:none;color:var(--ink)}#go #next{background:var(--red);border-color:var(--red);color:var(--bg)}#go button:disabled{opacity:.35}
+#low{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px;padding:28px 0 60px;align-items:start}
+figure{margin:0}figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;min-height:44px}
+figcaption button{border:0;background:none;color:var(--blu);text-decoration:underline}
+pre{margin:0;padding:14px 0;background:var(--blf);font-size:14px;line-height:1.6}pre span{display:block;padding:0 14px;width:max-content;min-width:100%}pre .n{background:var(--ref);color:var(--red)}
+.out pre span{width:auto}.out pre{white-space:pre-wrap;overflow-wrap:anywhere;background:none;border:1.5px solid var(--lin)}
+.cap{font-size:14px;color:var(--mut);margin:8px 0 0}
+svg text{font-family:Literata,Georgia,serif;fill:var(--ink)}svg .m{font-family:"JetBrains Mono",monospace}
+@media(max-width:760px){#top{grid-template-columns:minmax(0,1fr)}#pic{padding:4px}}
+</style>
+<main><div id="dots" aria-label="Pasos"></div>
+<section id="top"><div id="pic"></div><div id="txt" aria-live="polite"><h2 id="ti"></h2><div id="tx"></div><div id="go"><button id="prev">Anterior</button><button id="next">Listo, siguiente</button></div></div></section>
+<section id="low"></section></main>
+<footer style="max-width:1240px;margin:auto;padding:0 max(16px,3vw) 32px;font-size:14px;color:var(--mut)">Los ejercicios 1 a 6 adaptan <a style="color:var(--blu)" href="https://github.com/lftraining/LFS148-code">LFS148-code</a> de Linux Foundation Training (<a style="color:var(--blu)" href="https://creativecommons.org/licenses/by-nc/4.0/deed.es">CC BY-NC 4.0</a>), con cambios. Material de estudio no oficial.</footer>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const col=n=>n?'var(--red)':'var(--blu)',fil=n=>n?'var(--ref)':'var(--blf)';
+// piezas de dibujo: caja, flecha, texto, barra. El ultimo argumento en 1 = nuevo (rojo)
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||14}" text-anchor="${o.a||'middle'}" ${o.m?'class="m"':''} style="${o.n?'fill:var(--red);':''}${o.b?'font-weight:600':''}">${esc(t)}</text>`;
+const B=(x,y,w,h,t,s,n)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fil(n)}" stroke="${col(n)}" stroke-width="${n?2.5:1.5}"/>`+T(x+w/2,y+h/2+(s?-3:5),t,{s:15,b:1,n})+(s?T(x+w/2,y+h/2+15,s,{s:12.5}):'');
+const A=(x1,y1,x2,y2,n)=>{const a=Math.atan2(y2-y1,x2-x1),p=d=>`${x2-9*Math.cos(a+d)},${y2-9*Math.sin(a+d)}`;return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${col(n)}" stroke-width="2.2" fill="none"/><path d="M${x2} ${y2}L${p(.45)}L${p(-.45)}Z" fill="${col(n)}"/>`};
+const R=(x,y,w,t,n,r)=>`<rect x="${x}" y="${y}" width="${w}" height="24" fill="${col(n)}"/>`+T(x,y-5,t,{a:'start',n,s:14})+(r?T(x+w,y-5,r,{a:'end',s:12.5}):'');
+const F=(x,y,w,h,t,n)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${col(n)}" stroke-width="2" stroke-dasharray="6 5"/>`+T(x+10,y+19,t,{a:'start',n,b:1});
+const S=(h,...p)=>`<svg viewBox="0 0 420 ${h}" role="img" aria-label="Dibujo del paso">${p.join('')}</svg>`;
+const I=(f,alt)=>`<img src="${f}" alt="${alt}">`;
+
+const RES=String.raw`import socket
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.semconv.resource import ResourceAttributes
+
+def create_resource(name: str, version: str) -> Resource:
+    return Resource.create({
+        ResourceAttributes.SERVICE_NAME: name,
+        ResourceAttributes.SERVICE_VERSION: version,
+        ResourceAttributes.HOST_NAME: socket.gethostname(),
+    })`;
+
+const X=[
+{id:'mapa',n:'Empezar',p:[
+{t:'Seis ejercicios, una sola idea',x:['Una app funciona, pero no sabes qué pasa adentro. OpenTelemetry le pone <b>ojos</b>.','Primero lo verás funcionando. Después lo construyes tú, señal por señal.'],
+ d:S(300,B(20,20,180,56,'1 · En acción','solo mirar'),B(220,20,180,56,'2 · Automático','sin tocar código'),B(20,122,120,56,'3 · Trazas','el recorrido',1),B(150,122,120,56,'4 · Métricas','los números',1),B(280,122,120,56,'5 · Logs','los mensajes',1),A(80,178,170,226),A(210,178,210,226),A(340,178,250,226),B(110,228,200,56,'6 · Collector','junta las tres'))},
+{t:'Abre el laboratorio',x:['Lo más fácil es GitHub Codespaces: ya trae Python, Java, Docker y las librerías.','Abre <a href="https://codespaces.new/lftraining/LFS148-code" style="color:var(--blu)">codespaces.new/lftraining/LFS148-code</a> y espera a que cargue la terminal.'],
+ d:S(230,F(20,14,380,200,'Codespace en tu navegador',1),B(40,52,160,140,'Editor','aquí cambias código'),B(220,52,160,64,'Terminal 1','la app corre'),B(220,128,160,64,'Terminal 2','tú haces curl')),
+ c:['Terminal','cd $EXERCISES\nls'],o:'automatic-instrumentation\ncollector\nmanual-instrumentation-logs\nmanual-instrumentation-metrics\nmanual-instrumentation-traces\notel-in-action\nREADME.md'},
+{t:'initial y solution',x:['Trabaja siempre en <b>initial</b>. Mira solution solo si te atascas.','El ejercicio 1 no tiene estas carpetas porque solo se observa.'],
+ d:S(220,B(130,12,160,46,'ejercicio'),A(170,58,110,104,1),A(250,58,310,104),B(30,106,160,90,'initial','aquí escribes tú',1),B(230,106,160,90,'solution','para comparar')),
+ c:['Comparar tu trabajo','cd $EXERCISES/manual-instrumentation-traces\ndiff -r initial/src solution/src']}]},
+
+{id:'accion',n:'1 En acción',p:[
+{t:'Conoce la app',x:['Es una lista de tareas con dos pantallas y un solo backend.','El <b>generador</b> crea y borra tareas solo, para que siempre haya tráfico.'],
+ d:S(290,B(120,10,180,48,'loadgenerator','usuario robot',1),A(170,58,100,98,1),A(250,58,320,98,1),B(15,100,175,52,'todoui-flask','Python · 5001'),B(230,100,175,52,'todoui-thymeleaf','Java · 8090'),A(100,152,170,184),A(320,152,250,184),B(110,186,200,48,'todobackend','Spring Boot · 8080'),A(210,234,210,250),T(210,274,'PostgreSQL · 5432',{b:1}))},
+{t:'Enciéndelo todo',x:['Un solo comando levanta ocho contenedores.','Espera un minuto para que haya datos.'],
+ d:S(170,B(15,55,150,56,'docker compose','up -d',1),A(165,83,205,83,1),F(208,12,198,146,'8 contenedores'),T(307,60,'5 de la app',{b:1}),T(307,88,'otelcol'),T(307,111,'jaeger'),T(307,134,'prometheus')),
+ c:['Terminal','cd $EXERCISES/otel-in-action\ndocker compose up -d\ndocker compose ps']},
+{t:'Sigue los datos',x:['Las apps no hablan con Jaeger. Todo pasa por el <b>Collector</b>.','Él reparte: trazas a Jaeger, métricas a Prometheus.'],
+ d:S(250,B(12,30,110,50,'Flask'),B(12,100,110,50,'Thymeleaf'),B(12,170,110,50,'Backend'),A(122,55,160,110,1),A(122,125,160,125,1),A(122,195,160,140,1),B(162,88,100,74,'otelcol','4317',1),A(262,110,300,72),A(262,140,300,180),B(302,40,108,56,'Jaeger','trazas'),B(302,156,108,56,'Prometheus','métricas'))},
+{t:'Mira una traza en Jaeger',x:['Abre el puerto <b>16686</b>, elige un servicio y pulsa Find Traces.','Cada fila es una petición completa.'],d:I('img/search.png','Búsqueda de trazas en Jaeger con el servicio todoui-flask'),cap:'Captura real de Jaeger 1.57 hecha al preparar este taller, con pocas trazas. Tú verás más.'},
+{t:'Mira números en Prometheus',x:['Abre el puerto <b>9090</b>. Escribe <code>http</code> y deja que el autocompletado te muestre las métricas.','Traza: una petición. Métrica: el resumen de muchas.'],
+ d:S(210,T(100,24,'Traza',{b:1,s:16}),R(20,60,160,'petición'),R(45,108,110,'consulta'),T(100,176,'¿qué pasó aquí?'),T(320,24,'Métrica',{b:1,s:16,n:1}),`<path d="M235 150V50M235 150H405" stroke="var(--ink)" stroke-width="1.5"/><path d="M240 138L270 128L300 132L330 98L360 88L398 60" fill="none" stroke="var(--red)" stroke-width="3"/>`,T(320,176,'¿cómo va en general?'))},
+{t:'Apágalo antes de seguir',x:['Los próximos ejercicios usan los mismos puertos: <b>4317, 8080 y 16686</b>.','Si algo dice «port is already allocated», casi siempre es esto.'],
+ d:S(150,B(20,45,150,60,'otel-in-action','ocupa 4317'),A(170,75,240,75,1),B(242,45,160,60,'puertos libres','para el ejercicio 2',1),T(205,62,'down',{n:1,b:1})),c:['Terminal','docker compose down']}]},
+
+{id:'auto',n:'2 Automático',p:[
+{t:'La idea: envolver la app',x:['No cambias el código. Cambias <b>cómo la arrancas</b>.','Un agente se pega a Flask o Spring y crea los spans por ti.'],
+ d:S(230,F(30,14,360,130,'agente de OpenTelemetry',1),B(110,56,200,64,'tu app','sin cambios'),A(210,144,210,176,1),B(110,178,200,44,'spans'))},
+{t:'Enciende Jaeger',x:['Necesitamos dónde ver las trazas. Aquí Jaeger recibe directo, <b>sin Collector</b>.'],
+ d:S(150,B(15,45,110,60,'apps'),A(125,75,215,75,1),T(170,64,'4317',{n:1,b:1}),B(218,45,100,60,'Jaeger','',1),A(318,75,352,75),T(382,70,'tú'),T(382,92,'16686',{b:1})),
+ c:['Terminal 1','docker run -d --name jaeger \\\n  -p 16686:16686 -p 4317:4317 \\\n  jaegertracing/all-in-one:1.57']},
+{t:'Arranca el backend Java',x:['El agente es un archivo <code>.jar</code>. Se engancha con <b>-javaagent</b>.','Usa una base en memoria, así que no necesitas PostgreSQL.'],
+ d:S(170,B(15,20,180,54,'agente .jar','-javaagent',1),B(15,96,180,54,'todobackend .jar','-jar'),A(195,47,248,78,1),A(195,123,248,92),B(250,52,155,66,'backend','8080 · con spans')),
+ c:['Terminal 2',`cd $EXERCISES/automatic-instrumentation/initial/todobackend-springboot
+mvn clean package -DskipTests
++curl -LO https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/download/v2.8.0/opentelemetry-javaagent.jar
+
+export OTEL_SERVICE_NAME=todobackend
+export OTEL_TRACES_EXPORTER=otlp
+export OTEL_METRICS_EXPORTER=none OTEL_LOGS_EXPORTER=none
+export OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
+
++java -javaagent:./opentelemetry-javaagent.jar \\
+   -jar target/todobackend-0.0.1-SNAPSHOT.jar`],cap:'Este bloque no se probó al preparar el taller.'},
+{t:'Arranca Flask',x:['Mismo truco en Python: pones <b>opentelemetry-instrument</b> delante del comando.'],
+ d:S(150,T(210,34,'antes'),B(130,44,160,34,'python app.py'),T(210,104,'ahora',{n:1}),B(14,112,232,34,'opentelemetry-instrument','',1),B(246,112,160,34,'python app.py')),
+ c:['Terminal 3',`cd $EXERCISES/automatic-instrumentation/initial/todoui-flask
+
+export OTEL_SERVICE_NAME=todoui-flask
+export OTEL_TRACES_EXPORTER=otlp
+export OTEL_METRICS_EXPORTER=none OTEL_LOGS_EXPORTER=none
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
+
++opentelemetry-instrument python app.py`]},
+{t:'Crea una tarea',x:['Abre el puerto <b>5000</b>, escribe una tarea y pulsa Submit.','Eso cruza los dos servicios.'],d:I('img/ui.png','Pantalla de la lista de tareas en Flask'),cap:'Captura real de la app Flask del curso.',c:['O desde la terminal','curl localhost:5000/add -d todo=comprar-pan']},
+{t:'Lee la cascada',x:['Barra larga: tardó más. Barra adentro: la llamó la de arriba.','<b>Sin escribir código</b> ya sabes que Flask llamó al backend.'],
+ d:S(200,R(20,36,380,'todoui-flask  POST /add',0),R(75,92,285,'todoui-flask  POST',0),R(170,148,120,'todobackend  POST /todos',1))},
+{t:'Agrega tu propio span',x:['Lo automático no conoce tu negocio. Un span manual sí: guarda <b>qué tarea</b> se creó.','Guarda, detén Flask con Ctrl+C y arráncalo igual que antes.'],
+ d:S(230,R(20,30,380,'POST /add'),R(50,80,320,'add',1,'todo.value'),R(95,130,240,'POST'),R(180,180,110,'todobackend')),
+ c:['todoui-flask/app.py',`+from opentelemetry import trace
++
++tracer = trace.get_tracer("todo.tracer")
+
+ @app.route('/add', methods=['POST'])
+ def add():
+
+     if request.method == 'POST':
++        with tracer.start_as_current_span("add") as span:
+             new_todo = request.form['todo']
++            span.set_attribute("todo.value", new_todo)
+             logging.info("POST  %s/todos/%s",app.config['BACKEND_URL'],new_todo)
+             response = requests.post(app.config['BACKEND_URL']+new_todo)
+     return redirect(url_for('index'))`]},
+{t:'Encuéntralo en Jaeger',x:['Abre la traza y pulsa la barra <b>add</b>. En Tags aparece tu dato: <code>todo.value</code>.'],d:I('img/span.png','Traza en Jaeger con el span add abierto y la etiqueta todo.value igual a estudiar-otel'),cap:'Captura real de la solución del curso. El backend era un reemplazo en Python; con el de Java verás además spans de base de datos.'},
+{t:'Lo mismo en Java',x:['En Java basta una anotación: <b>@WithSpan</b> crea el span y <b>@SpanAttribute</b> guarda el dato.','Recompila con mvn y arranca de nuevo.'],
+ d:S(150,B(20,20,150,50,'@WithSpan','sobre el método',1),B(20,86,150,50,'@SpanAttribute','sobre el dato',1),A(170,45,226,68,1),A(170,111,226,88,1),B(228,50,178,56,'someInternalMethod','nuevo span')),
+ c:['pom.xml y TodobackendApplication.java',`+<dependency>
++  <groupId>io.opentelemetry.instrumentation</groupId>
++  <artifactId>opentelemetry-instrumentation-annotations</artifactId>
++  <version>2.4.0</version>
++</dependency>
+
++import io.opentelemetry.instrumentation.annotations.SpanAttribute;
++import io.opentelemetry.instrumentation.annotations.WithSpan;
+
++@WithSpan
++String someInternalMethod(@SpanAttribute String todo){`]},
+{t:'Rómpelo a propósito',x:['El backend tiene dos trampas: la tarea <b>slow</b> duerme 1 segundo y <b>fail</b> lanza una excepción.','Búscalas en Jaeger. Así se investiga un problema real.'],
+ d:S(190,T(20,24,'slow',{a:'start',b:1}),R(20,54,380,'someInternalMethod',1,'más de 1 s'),T(20,116,'fail',{a:'start',b:1}),R(20,146,90,'error',1),T(130,163,'✕ RuntimeException',{a:'start',n:1,b:1})),
+ c:['Terminal','curl localhost:5000/add -d todo=slow\ncurl localhost:5000/add -d todo=fail\n\n# al terminar\ndocker rm -f jaeger']}]},
+
+{id:'trazas',n:'3 Trazas',p:[
+{t:'Arranca la app sin ojos',x:['Dos rutas. <code>/</code> llama a un servicio echo; <code>/users</code> devuelve una persona inventada.','Responde bien, pero no sabes nada de lo que pasó adentro.'],
+ d:S(210,T(40,60,'GET /',{b:1}),A(72,55,104,55),B(106,30,90,50,'index'),A(196,55,218,55),B(220,30,90,50,'do_stuff'),A(310,55,332,55),B(334,30,76,50,'echo','6000'),T(40,160,'/users',{b:1}),A(72,155,104,155),B(106,130,90,50,'get_user'),A(196,155,218,155),B(220,130,190,50,'ChaosClient','datos falsos')),
+ c:['Terminal 1','cd $EXERCISES/manual-instrumentation-traces/initial\ndocker compose up -d\ncd src\npython app.py'],o:"$ curl localhost:5000/\nHello, World! It's currently Wed, 23 Dec 2026 19:54:24",ot:'Terminal 2'},
+{t:'Ponle nombre a la app',x:['El <b>Resource</b> es la cédula: dice qué servicio envía los datos.','Crea este archivo nuevo dentro de <code>src</code>. Es la versión corta del que trae la solución.'],
+ d:S(190,`<rect x="70" y="16" width="280" height="158" rx="10" fill="var(--ref)" stroke="var(--red)" stroke-width="2.5"/>`,T(210,46,'Resource',{b:1,n:1,s:18}),T(90,82,'service.name',{a:'start'}),T(330,82,'app.py',{a:'end',b:1}),T(90,114,'service.version',{a:'start'}),T(330,114,'0.1',{a:'end',b:1}),T(90,146,'host.name',{a:'start'}),T(330,146,'tu máquina',{a:'end',b:1})),
+ c:['src/resource_utils.py',RES],full:1},
+{t:'Arma la tubería',x:['Tres piezas en fila: el <b>provider</b> crea, el <b>processor</b> agrupa y el <b>exporter</b> entrega.','Por ahora la entrega es a la consola.'],
+ d:S(170,B(10,50,118,62,'Provider','crea spans',1),A(128,81,150,81,1),B(152,50,118,62,'Processor','los agrupa',1),A(270,81,292,81,1),B(294,50,118,62,'Exporter','los entrega',1),A(353,112,353,136),T(353,156,'consola',{b:1}),T(69,36,'+ Resource')),
+ c:['src/trace_utils.py',`from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter
+from resource_utils import create_resource
+
+def create_tracing_pipeline() -> BatchSpanProcessor:
+    return BatchSpanProcessor(ConsoleSpanExporter())
+
+def create_tracer(name: str, version: str) -> trace.Tracer:
+    provider = TracerProvider(resource=create_resource(name, version))
+    provider.add_span_processor(create_tracing_pipeline())
+    trace.set_tracer_provider(provider)
+    return trace.get_tracer(name, version)`],full:1},
+{t:'Crea tus primeros spans',x:['Un decorador por función. Cuidado con el orden: <b>@app.route va arriba</b>, @tracer debajo.','Al revés, Flask guarda la función sin span y no ves nada.'],
+ d:S(170,R(20,46,380,'index',1,'105 ms'),R(22,112,376,'do_stuff',1,'105 ms'),T(210,162,'do_stuff vive dentro de index')),
+ c:['src/app.py',`+from trace_utils import create_tracer
+
+ app = Flask(__name__)
++tracer = create_tracer("app.py", "0.1")
+
+ @app.route("/users", methods=["GET"])
++@tracer.start_as_current_span("users")
+ def get_user():
+     ...
+
++@tracer.start_as_current_span("do_stuff")
+ def do_stuff():
+     ...
+
+ @app.route("/")
++@tracer.start_as_current_span("index")
+ def index():
+     ...`],o:`"name": "do_stuff",
+  "trace_id":  "0x0d0c51e3f68f96572a3a54506d13e548",
+  "span_id":   "0x697126d138296ca0",
+  "parent_id": "0x70d2dbd9b60372d8"
+
+"name": "index",
+  "trace_id":  "0x0d0c51e3f68f96572a3a54506d13e548",
+  "span_id":   "0x70d2dbd9b60372d8",
+  "parent_id": null`},
+{t:'Lee el parentesco',x:['Mismo <b>trace_id</b>: es la misma petición.','El parent_id de do_stuff es el span_id de index: index es el padre.'],
+ d:S(230,B(90,14,240,66,'index','span_id 70d2…'),A(210,150,210,82,1),T(224,121,'parent_id 70d2…',{a:'start',n:1,b:1}),B(90,152,240,66,'do_stuff','span_id 6971…'))},
+{t:'Agrega detalles',x:['Los <b>atributos</b> son etiquetas para buscar después.','Usamos los nombres estándar (semantic conventions) para que toda herramienta los entienda.'],
+ d:S(190,B(20,56,130,76,'index','span'),A(150,74,196,44,1),A(150,94,196,94,1),A(150,114,196,146,1),B(198,22,208,42,'método = GET','',1),B(198,73,208,42,'ruta = /','',1),B(198,124,208,42,'estado = 200','',1)),
+ c:['src/app.py',`-from flask import Flask, make_response
++from flask import Flask, make_response, request
++from opentelemetry.semconv.trace import SpanAttributes
++from opentelemetry.trace import get_current_span
+
+ def index():
++    span = get_current_span()
++    span.set_attributes({
++        SpanAttributes.HTTP_REQUEST_METHOD: request.method,
++        SpanAttributes.URL_PATH: request.path,
++        SpanAttributes.HTTP_RESPONSE_STATUS_CODE: 200,
++    })
+     do_stuff()`],o:`"attributes": {
+    "http.request.method": "GET",
+    "url.path": "/",
+    "http.response.status_code": 200
+}`},
+{t:'Pasa el testigo: inject',x:['Al llamar a otro servicio, le mandas tu trace_id en el encabezado <b>traceparent</b>.','Es como el testigo en una carrera de relevos.'],
+ d:S(230,B(10,16,110,56,'tu app'),A(120,44,298,44,1),T(209,34,'traceparent',{n:1,b:1}),B(300,16,110,56,'echo'),...[['00','versión'],['0d0c51e3f68f96572a3a54506d13e548','trace_id: la petición'],['697126d138296ca0','span_id: quién llama'],['01','sí, se guarda']].map(([a,b],i)=>T(20,110+i*32,a,{a:'start',m:1,s:11.5,n:1})+T(405,110+i*32,b,{a:'end',s:12.5}))),
+ c:['src/app.py',`+import json
++from opentelemetry.propagate import inject
+
+ def do_stuff():
++    headers = {}
++    inject(headers)
+     time.sleep(0.1)
+     url = "http://localhost:6000/"
+-    response = requests.get(url)
++    response = requests.get(url, headers=headers)
++    print(json.dumps(response.json()["request"]["headers"], indent=2))
+     return response`],o:`"traceparent": "00-0d0c51e3f68f96572a3a54506d13e548-697126d138296ca0-01"`},
+{t:'Recibe el testigo: extract',x:['Ahora al revés: si te llaman con un traceparent, <b>continúas esa traza</b> en vez de empezar otra.','El attach lo activa al entrar; el detach lo limpia al salir.'],
+ d:S(210,B(10,20,100,56,'cliente'),A(110,48,168,48,1),B(170,20,110,56,'extract','lee encabezado',1),A(280,48,308,48,1),B(310,20,100,56,'attach','lo activa',1),A(360,76,360,118),B(270,120,140,50,'index','misma traza'),A(270,145,222,145,1),B(110,120,110,50,'detach','limpia',1)),
+ c:['src/app.py',`-from opentelemetry.propagate import inject
++from opentelemetry import context
++from opentelemetry.propagate import extract, inject
+
++@app.before_request
++def attach_context_with_trace_header():
++    ctx = extract(request.headers)
++    request.environ["previous_ctx_token"] = context.attach(ctx)
+
++@app.teardown_request
++def restore_context_on_teardown(err):
++    token = request.environ.get("previous_ctx_token", None)
++    if token:
++        context.detach(token)`],o:`$ curl localhost:5000/ -H "traceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+
+"name": "index",
+  "trace_id":  "0x0af7651916cd43dd8448eb211c80319c",
+  "parent_id": "0xb7ad6b7169203331"`,ot:'Prueba: el trace_id es el que tú mandaste'}]},
+
+{id:'metricas',n:'4 Métricas',p:[
+{t:'Tres formas de medir',x:['<b>Contador</b>: solo sube. <b>Gauge</b>: sube y baja. <b>Histograma</b>: reparte en cajones.','Escoge por la pregunta que quieres responder.'],
+ d:S(210,...[20,155,290].map((x,i)=>`<path d="M${x} 130V40M${x} 130H${x+110}" stroke="var(--ink)" stroke-width="1.5"/>`+T(x+55,26,['Contador','Gauge','Histograma'][i],{b:1,s:15})+T(x+55,160,['¿cuántas','¿cuánto','¿cómo se'][i],{s:13})+T(x+55,178,['van?','hay ahora?','reparten?'][i],{s:13})),`<path d="M24 124H46V104H68V84H92V58H126" fill="none" stroke="var(--red)" stroke-width="3"/><path d="M160 100Q180 40 205 88T260 66" fill="none" stroke="var(--red)" stroke-width="3"/>`,...[18,52,78,34,12].map((h,i)=>`<rect x="${296+i*21}" y="${130-h}" width="17" height="${h}" fill="var(--red)"/>`))},
+{t:'Prepara el terreno',x:['Copia el Resource del ejercicio anterior: sirve igual.','Fuera de Codespaces instala dos paquetes que <b>faltan en requirements.txt</b>.'],
+ d:S(140,B(15,40,175,60,'resource_utils.py','ejercicio 3'),A(190,70,228,70,1),B(230,40,175,60,'resource_utils.py','ejercicio 4',1)),
+ c:['Terminal 1',`cd $EXERCISES/manual-instrumentation-metrics/initial
+docker compose up -d
+cd src
++cp ../../../manual-instrumentation-traces/initial/src/resource_utils.py .
+
+# solo si NO usas Codespaces
++pip install psutil opentelemetry-exporter-prometheus==0.47b0`],cap:'Si sale «port is already allocated» en 6000, apaga el echo del ejercicio 3 con docker compose down.'},
+{t:'Arma la tubería',x:['Es la misma idea que en trazas. Cambia la pieza del medio: un <b>reader</b> que lee cada 5 segundos.'],
+ d:S(170,B(10,50,118,62,'Provider','crea medidores',1),A(128,81,150,81,1),B(152,50,118,62,'Reader','cada 5 s',1),A(270,81,292,81,1),B(294,50,118,62,'Exporter','entrega',1),A(353,112,353,136),T(353,156,'consola',{b:1})),
+ c:['src/metric_utils.py',`from opentelemetry import metrics
+from opentelemetry.sdk.metrics import MeterProvider
+from opentelemetry.sdk.metrics.export import (
+    ConsoleMetricExporter,
+    PeriodicExportingMetricReader,
+)
+from resource_utils import create_resource
+
+
+def create_meter(name: str, version: str) -> metrics.Meter:
+    console_reader = PeriodicExportingMetricReader(
+        ConsoleMetricExporter(), export_interval_millis=5000
+    )
+    provider = MeterProvider(
+        metric_readers=[console_reader],
+        resource=create_resource(name, version),
+    )
+    metrics.set_meter_provider(provider)
+    return metrics.get_meter(name, version)
+
+
+def create_request_instruments(meter: metrics.Meter) -> dict:
+    return {
+        "traffic_volume": meter.create_counter(
+            name="traffic_volume",
+            unit="request",
+            description="total volume of requests to an endpoint",
+        ),
+        "request_latency": meter.create_histogram(
+            name="http.server.request.duration",
+            unit="s",
+            description="latency for a request to be served",
+        ),
+    }`],full:1},
+{t:'Mide cada petición',x:['Antes de responder: <b>+1</b> y arranca el cronómetro. Después: <b>anota el tiempo</b>.','Pon debug en False: con True Flask arranca dos procesos y chocarán por un puerto más adelante.'],
+ d:S(170,B(10,56,118,62,'before','+1 · inicia reloj',1),A(128,87,150,87),B(152,56,118,62,'tu ruta','trabaja'),A(270,87,292,87),B(294,56,118,62,'after','anota tiempo',1),T(210,34,'una petición',{b:1}),`<path d="M12 44H410" stroke="var(--ink)" stroke-width="1.5"/>`),
+ c:['src/app.py',`-from flask import Flask, make_response
++from flask import Flask, Response, make_response, request
++from metric_utils import create_meter, create_request_instruments
+
++@app.before_request
++def before_request():
++    workload_instruments["traffic_volume"].add(
++        1, attributes={"http.route": request.path}
++    )
++    request.environ["request_start"] = time.time_ns()
+
++@app.after_request
++def after_request(response: Response) -> Response:
++    workload_instruments["request_latency"].record(
++        amount=(time.time_ns() - request.environ["request_start"]) / 1_000_000_000,
++        attributes={
++            "http.request.method": request.method,
++            "http.route": request.path,
++            "http.response.status_code": response.status_code,
++        },
++    )
++    return response
+
+ if __name__ == "__main__":
++    meter = create_meter("app.py", "0.1")
++    workload_instruments = create_request_instruments(meter)
+     db = ChaosClient(client=FakerClient())
+-    app.run(host="0.0.0.0", debug=True)
++    app.run(host="0.0.0.0", debug=False)`]},
+{t:'Lee la salida',x:['Haz curl a <code>/</code> y a <code>/users</code>, y espera 5 segundos.','No hay una línea por petición: hay un <b>total por ruta</b>.'],
+ d:S(190,...[0,1,2].map(i=>`<circle cx="${40+i*28}" cy="50" r="10" fill="var(--blu)"/>`),`<circle cx="40" cy="130" r="10" fill="var(--blu)"/>`,T(68,86,'peticiones a /',{s:13}),T(72,166,'peticiones a /users',{s:13}),A(120,50,226,50,1),A(120,130,226,130,1),B(228,24,178,52,'http.route=/','valor: 3',1),B(228,104,178,52,'http.route=/users','valor: 1',1)),
+ o:`"name": "traffic_volume",
+"unit": "request",
+"data_points": [
+  { "attributes": { "http.route": "/" },      "value": 1 },
+  { "attributes": { "http.route": "/users" }, "value": 1 }
+]`},
+{t:'Abre una puerta a Prometheus',x:['Antes tú <b>empujabas</b> a la consola. Prometheus <b>viene a buscar</b> los datos a tu puerto 8000.'],
+ d:S(190,B(140,20,140,56,'tu app'),A(140,48,76,48),T(44,44,'consola',{b:1}),T(108,38,'push'),A(210,166,210,78,1),T(222,126,'pull · GET :8000/metrics',{a:'start',n:1,b:1,s:13}),T(210,184,'Prometheus',{b:1})),
+ c:['src/metric_utils.py',`+from opentelemetry.exporter.prometheus import PrometheusMetricReader
++from prometheus_client import start_http_server
+
+ def create_meter(name: str, version: str) -> metrics.Meter:
++    start_http_server(port=8000, addr="localhost")
+     console_reader = PeriodicExportingMetricReader(
+         ConsoleMetricExporter(), export_interval_millis=5000
+     )
+     provider = MeterProvider(
+-        metric_readers=[console_reader],
++        metric_readers=[console_reader, PrometheusMetricReader()],`],o:`$ curl -s localhost:8000/metrics | grep traffic
+traffic_volume_request_total{http_route="/"} 1.0
+traffic_volume_request_total{http_route="/users"} 1.0`},
+{t:'Mide la máquina',x:['CPU y memoria no tienen un momento para anotarlas. Das una <b>función</b> y OpenTelemetry la llama cuando va a leer.'],
+ d:S(150,B(20,45,130,60,'Reader','cada 5 s'),A(150,62,258,62,1),T(204,52,'¿cuánta?',{n:1}),A(258,92,150,92),T(204,112,'571 MB'),B(260,45,145,60,'tu función','psutil',1)),
+ c:['src/metric_utils.py',`+import psutil
+
++def create_resource_instruments(meter: metrics.Meter) -> dict:
++    return {
++        "cpu": meter.create_observable_gauge(
++            name="process.cpu.utilization",
++            callbacks=[lambda x: [metrics.Observation(psutil.cpu_percent(interval=1) / 100)]],
++            unit="1",
++        ),
++        "memory": meter.create_observable_up_down_counter(
++            name="process.memory.usage",
++            callbacks=[lambda x: [metrics.Observation(psutil.virtual_memory().used)]],
++            unit="By",
++        ),
++    }
+
+ # y en app.py, importa la función y debajo de workload_instruments:
++    rc_instruments = create_resource_instruments(meter)`],cap:'Ojo: aunque se llamen process.*, estas dos miden toda la máquina, no solo tu app.'},
+{t:'Filtra con Views',x:['Una <b>View</b> cambia lo que sale sin tocar los instrumentos: renombra, descarta o cambia cajones.','En la solución, traffic_volume pasa a llamarse «test» y la CPU se descarta.'],
+ d:S(200,T(66,24,'mides',{b:1}),T(350,24,'sale',{b:1}),`<rect x="180" y="36" width="60" height="150" fill="var(--ref)" stroke="var(--red)" stroke-width="2.5"/>`,T(210,116,'Views',{b:1,n:1}),...[['traffic_volume','test'],['cpu','✕'],['duración','5 cortes']].map(([a,b],i)=>T(66,66+i*52,a)+A(126,62+i*52,176,62+i*52)+(b==='✕'?T(262,67+i*52,b,{n:1,b:1,s:18}):A(244,62+i*52,296,62+i*52,1)+T(350,66+i*52,b,{b:1})))),
+ c:['src/metric_utils.py',`+from opentelemetry.metrics import Counter, Histogram, ObservableGauge
++from opentelemetry.sdk.metrics.view import (
++    DropAggregation, ExplicitBucketHistogramAggregation, View,
++)
+
++def create_views() -> list[View]:
++    return [
++        View(instrument_type=Counter, instrument_name="traffic_volume", name="test"),
++        View(instrument_type=ObservableGauge, instrument_name="process.cpu.utilization",
++             aggregation=DropAggregation()),
++        View(instrument_type=Histogram, instrument_name="*",
++             aggregation=ExplicitBucketHistogramAggregation((1, 21, 50, 100, 1000))),
++    ]
+
+     provider = MeterProvider(
++        views=create_views(),`]},
+{t:'Una trampa en los cajones',x:['El tiempo se mide en <b>segundos</b>, pero los cortes 1, 21, 50… parecen milisegundos.','Una petición de 0,105 s y una de 0,0007 s caen juntas. El histograma no distingue nada.'],
+ d:S(250,T(20,24,'Cortes del curso',{a:'start',b:1}),...['≤1','≤21','≤50','≤100','≤1000','más'].map((l,i)=>`<rect x="${20+i*64}" y="${i?96:42}" width="54" height="${i?2:56}" fill="var(--blu)"/>`+T(47+i*64,116,l,{s:12.5})),T(20,148,'Cortes en segundos',{a:'start',b:1,n:1}),...['≤0,01','≤0,1','≤0,25','≤0,5','≤1','más'].map((l,i)=>{const h=[28,0,28,0,0,0][i];return `<rect x="${20+i*64}" y="${220-(h||2)}" width="54" height="${h||2}" fill="var(--red)"/>`+T(47+i*64,238,l,{s:12.5})})),
+ c:['src/metric_utils.py',`-             aggregation=ExplicitBucketHistogramAggregation((1, 21, 50, 100, 1000))),
++             aggregation=ExplicitBucketHistogramAggregation((0.01, 0.1, 0.25, 0.5, 1))),`],o:`http_route="/"       sum 0.104973071
+http_route="/users"  sum 0.000713026
+le="1"  →  las dos en el mismo cajón`,ot:'Medido con la solución del curso'}]},
+
+{id:'logs',n:'5 Logs',p:[
+{t:'No cambias tu forma de loguear',x:['Sigues usando <code>logging</code> de Python. Solo le agregas un <b>handler</b> que copia cada mensaje a OpenTelemetry.'],
+ d:S(190,B(12,66,130,56,'logging.info()','lo de siempre'),A(142,84,196,50),A(142,104,196,140,1),B(198,22,200,50,'consola','texto normal'),B(198,116,200,50,'handler OTel','texto + contexto',1))},
+{t:'Crea la tubería',x:['Ya conoces el patrón: provider, processor, exporter.','Aquí el processor es <b>Simple</b>: entrega cada log al instante. En producción se usa Batch.'],
+ d:S(170,B(10,50,118,62,'Provider','con Resource',1),A(128,81,150,81,1),B(152,50,118,62,'Processor','uno por uno',1),A(270,81,292,81,1),B(294,50,118,62,'Exporter','consola',1),T(210,150,'el handler conecta logging con esto')),
+ c:['src/logging_utils.py',`from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
+from opentelemetry.sdk._logs.export import ConsoleLogExporter, SimpleLogRecordProcessor
+from opentelemetry.sdk.resources import Resource
+
+logger_provider = LoggerProvider(
+    resource=Resource.create({"service.name": "example-app"}),
+)
+logger_provider.add_log_record_processor(SimpleLogRecordProcessor(ConsoleLogExporter()))
+handler = LoggingHandler(logger_provider=logger_provider)`],full:1},
+{t:'Conéctalo y escribe logs',x:['Agrega el handler al logger principal y deja mensajes <b>donde importa</b>.','La carpeta es manual-instrumentation-logs. Arranca echo y app como antes.'],
+ d:S(170,B(20,20,180,44,'info','encontré usuario',1),B(20,68,180,44,'warning','no lo encontré',1),B(20,116,180,44,'debug','detalles',1),A(200,42,268,42),A(200,90,268,90),T(284,144,'✕',{n:1,b:1,s:20}),B(270,20,136,92,'se ve','nivel INFO o más'),T(350,144,'oculto')),
+ c:['src/app.py',`+import logging
++from logging_utils import handler
+
++logging.basicConfig(level=logging.INFO)
+ app = Flask(__name__)
++logger = logging.getLogger()
++logger.addHandler(handler)
+
+ def get_user():
+     user, status = db.get_user(123)
++    logging.info(f"Found user {user!s} with status {status}")
+     data = {}
+     if user is not None:
+         data = {"id": user.id, "name": user.name, "address": user.address}
++    else:
++        logging.warning(f"Could not find user with id {123}")
++    logging.debug(f"Collected data is {data}")
+
+ def index():
+     do_stuff()
++    logging.info("Info from the index function")`],o:`"body": "Info from the index function",
+"severity_text": "INFO",
+"attributes": {
+    "code.function": "index",
+    "code.lineno": 43
+},
+"trace_id": "0x00000000000000000000000000000000",
+"resource": { "service.name": "example-app" }`},
+{t:'Provoca el warning',x:['La app trae un modo caos: con <b>CHAOS=true</b>, 1 de cada 10 usuarios no aparece y algunas respuestas tardan 2 segundos.'],
+ d:S(130,...Array.from({length:10},(_,i)=>`<circle cx="${36+i*39}" cy="50" r="14" fill="${i==6?'var(--red)':'var(--blu)'}"/>`),T(270,94,'404 → warning',{n:1,b:1}),T(90,94,'200 → info',{b:1})),
+ c:['Terminal','CHAOS=true python app.py\n\n# en otra terminal\nfor i in $(seq 20); do curl -s -o /dev/null -w "%{http_code}\\n" localhost:5000/users; done']},
+{t:'¿Por qué trace_id está en ceros?',x:['Porque aquí no hay spans. Si el log ocurre <b>dentro de un span</b>, OpenTelemetry pone el trace_id solo.','Eso une las señales: de un log saltas a su traza. Lo verás en el ejercicio 6.'],
+ d:S(210,T(20,28,'sin span',{a:'start',b:1}),B(20,38,150,42,'log'),A(170,59,226,59),T(320,64,'trace_id 0000…'),T(20,116,'dentro de un span',{a:'start',b:1,n:1}),`<rect x="20" y="126" width="180" height="66" fill="none" stroke="var(--red)" stroke-width="2.5"/>`,B(45,139,130,40,'log'),A(200,159,236,159,1),T(320,164,'trace_id 1743…',{n:1,b:1}))}]},
+
+{id:'collector',n:'6 Collector',p:[
+{t:'Un solo punto de salida',x:['La app ya produce las tres señales, pero todo cae en la consola.','Ahora las mandará al <b>Collector</b>, y él decide a dónde van.'],
+ d:S(190,B(12,56,110,76,'tu app','3 señales'),A(122,74,184,74,1),A(122,94,184,94,1),A(122,114,184,114,1),B(186,50,104,88,'Collector','OTLP 4317',1),A(290,72,324,46),A(290,94,324,94),A(290,116,324,142),T(368,48,'Jaeger',{b:1}),T(372,98,'Prometheus',{b:1}),T(368,148,'otro…',{b:1})),
+ cap:'Jaeger y Prometheus son el objetivo final. En este ejercicio el Collector solo imprime lo que recibe.'},
+{t:'Entrada: receivers',x:['Abre <code>otel-collector-config.yml</code>. Hoy está vacío, y así el Collector ni arranca.','Primera pieza: la <b>puerta de entrada</b> OTLP.'],
+ d:S(150,A(20,55,110,55,1),T(62,44,'gRPC 4317',{n:1,s:13}),A(20,105,110,105,1),T(62,94,'HTTP 4318',{n:1,s:13}),B(112,34,90,92,'receivers','',1),B(214,34,90,92,'processors'),B(316,34,90,92,'exporters')),
+ c:['collector/initial/otel-collector-config.yml',`+receivers:
++  otlp:
++    protocols:
++      grpc:
++        endpoint: 0.0.0.0:4317
++      http:
++        endpoint: 0.0.0.0:4318`],o:'Error: empty configuration file',ot:'Con el archivo inicial vacío'},
+{t:'Medio: processors',x:['<b>batch</b> agrupa para enviar menos veces. <b>attributes</b> pega una etiqueta a cada dato.'],
+ d:S(150,B(14,34,90,92,'receivers'),A(104,80,120,80),B(122,24,176,50,'batch','agrupa',1),B(122,86,176,50,'attributes','agrega etiqueta',1),A(298,80,314,80),B(316,34,90,92,'exporters')),
+ c:['otel-collector-config.yml',`+processors:
++  batch:
++  attributes/example:
++    actions:
++      - key: example_field
++        action: insert
++        value: Hello from the OpenTelemetry Collector`]},
+{t:'Salida: exporters',x:['<b>debug</b> imprime todo en el log del Collector. Es la mejor forma de comprobar que llega algo.'],
+ d:S(150,B(14,34,90,92,'receivers'),A(104,80,126,80),B(128,34,90,92,'processors'),A(218,80,240,80),B(242,34,90,92,'exporters','debug',1),A(332,80,356,80,1),T(388,84,'log',{b:1})),
+ c:['otel-collector-config.yml',`+exporters:
++  debug:
++    verbosity: detailed`]},
+{t:'Conecta: pipelines',x:['Lo anterior solo son piezas en la mesa. <b>service.pipelines</b> las une, una fila por señal.','Si olvidas nombrar una pieza aquí, no hace nada.'],
+ d:S(200,...['traces','metrics','logs'].map((s,i)=>{const y=18+i*60;return T(12,y+27,s,{a:'start',b:1,n:1})+B(80,y,70,44,'otlp')+A(150,y+22,168,y+22,1)+B(170,y,i==2?130:70,44,i==2?'batch + attr':'batch','',i==2)+A(i==2?300:240,y+22,328,y+22,1)+B(330,y,78,44,'debug')})),
+ c:['otel-collector-config.yml',`+service:
++  pipelines:
++    traces:
++      receivers: [otlp]
++      processors: [batch]
++      exporters: [debug]
++    metrics:
++      receivers: [otlp]
++      processors: [batch]
++      exporters: [debug]
++    logs:
++      receivers: [otlp]
++      processors: [batch, attributes/example]
++      exporters: [debug]`]},
+{t:'Cambia los exporters de la app',x:['Tres archivos, el mismo cambio: de <b>Console</b> a <b>OTLP</b>. Todo lo demás queda igual.','insecure=True significa sin TLS: bien en local, no en producción.'],
+ d:S(190,...['trace_utils','metric_utils','logging_utils'].map((s,i)=>{const y=14+i*58;return B(10,y,130,44,s)+T(196,y+27,'Console',{s:14})+`<path d="M166 ${y+22}H226" stroke="var(--red)" stroke-width="2.5"/>`+A(238,y+22,272,y+22,1)+B(274,y,132,44,'OTLP','',1)})),
+ c:['src/trace_utils.py, metric_utils.py y logging_utils.py',`# trace_utils.py
++from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+-    exporter = ConsoleSpanExporter()
++    exporter = OTLPSpanExporter(insecure=True)
+
+# metric_utils.py
++from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import OTLPMetricExporter
+-    exporter = ConsoleMetricExporter()
++    exporter = OTLPMetricExporter(insecure=True)
+
+# logging_utils.py
++from opentelemetry.exporter.otlp.proto.grpc._log_exporter import OTLPLogExporter
+-logger_provider.add_log_record_processor(SimpleLogRecordProcessor(exporter=ConsoleLogExporter()))
++logger_provider.add_log_record_processor(SimpleLogRecordProcessor(exporter=OTLPLogExporter(insecure=True)))`]},
+{t:'Pruébalo',x:['La consola de la app queda callada y habla el Collector.','Busca <b>example_field</b>: esa etiqueta no está en tu código, la puso él.'],
+ d:S(150,B(12,46,120,60,'app','log'),A(132,76,166,76),B(168,46,110,60,'Collector','',1),A(278,76,304,76,1),B(306,46,104,60,'log','+ example_field',1)),
+ c:['Terminal',`cd $EXERCISES/collector/initial
+docker compose up -d
+cd src && python app.py
+
+# en otra terminal
+curl localhost:5000/ ; curl localhost:5000/users
++cd $EXERCISES/collector/initial
++docker compose logs otelcol | grep -B 8 example_field`],o:`Body: Str(Found user id: 607, name: Holly James, …)
+Attributes:
+   -> code.function: Str(get_user)
+   -> example_field: Str(Hello from the OpenTelemetry Collector)
+Trace ID:
+Span ID:`,cap:'Si el puerto 6000 o 4317 está ocupado, apaga los ejercicios anteriores.'},
+{t:'Faltan dos spans: arréglalo',x:['El código del curso trae los decoradores <b>al revés</b>, también en la solución. Solo llega do_stuff; index y users se pierden.','Además, inject llena headers pero nadie los envía.'],
+ d:S(240,T(100,24,'como viene',{b:1}),R(20,56,160,'do_stuff'),T(100,122,'huérfano, sin padre',{s:13}),`<path d="M210 12V228" stroke="var(--lin)" stroke-width="1.5"/>`,T(315,24,'corregido',{b:1,n:1}),R(236,56,160,'index',1),R(240,108,152,'do_stuff'),R(236,170,60,'users',1),T(316,222,'y los logs ya traen trace_id',{s:12.5})),
+ c:['collector/initial/src/app.py',`-@tracer.start_as_current_span("users")
+ @app.route("/users", methods=["GET"])
++@tracer.start_as_current_span("users")
+ def get_user():
+
+ def do_stuff():
+-    response = requests.get(url)
++    response = requests.get(url, headers=headers)
+
+-@tracer.start_as_current_span("index")
+ @app.route("/")
++@tracer.start_as_current_span("index")
+ def index():`],o:`Name: do_stuff   Trace ID: 1743b937…   Parent ID: 58a04223411045ba
+Name: index      Trace ID: 1743b937…   ID:        58a04223411045ba
+Name: users      Trace ID: 37522962…`,ot:'Salida del Collector ya corregido'},
+{t:'Lo que ya sabes hacer',x:['El patrón se repite siempre: <b>provider, procesador, exporter</b>.','Y el Collector separa tu código de las herramientas: mañana cambias Jaeger por otra sin tocar la app.'],
+ d:S(230,...[['Trazas','TracerProvider','Batch'],['Métricas','MeterProvider','Reader'],['Logs','LoggerProvider','Simple']].map(([a,b,c],i)=>{const y=14+i*54;return T(10,y+26,a,{a:'start',b:1})+B(78,y,142,42,b)+A(220,y+21,236,y+21)+B(238,y,78,42,c)+A(316,y+21,346,100,1)}),B(348,64,64,72,'OTLP','',1),A(380,136,380,176,1),B(300,178,110,42,'Collector','',1)),
+ c:['Limpieza','cd $EXERCISES/collector/initial\ndocker compose down']}]}];
+X.push({id:'cotizador',n:'7 Node y React',p:[
+{t:"El caso: cotizar un evento",x:["Eliges boda, cumpleaños o empresarial y cuántas personas van. El sistema te da el total.", "Una petición cruza <b>tres programas</b>. Queremos verla completa."],d:S(200,B(10,60,110,70,'Front React','5173'),A(120,95,152,95,1),B(154,60,122,70,'cotizaciones','Node · 3001'),A(276,95,308,95,1),B(310,60,100,70,'eventos','Node · 3002'),T(65,160,'pide'),T(215,160,'calcula el total'),T(360,160,'da el precio'))},
+{t:"Crea las carpetas",x:["Cada pieza es un proyecto aparte, con su propio package.json.", "El código terminado está en este repositorio, por si prefieres no escribirlo."],d:S(190,B(130,10,160,44,'cotizador'),A(170,54,80,92),A(210,54,210,92),A(250,54,340,92),B(15,94,125,70,'api-eventos','',1),B(148,94,125,70,'api-cotizaciones','',1),B(281,94,125,70,'front','',1)),c:["Terminal", "mkdir cotizador && cd cotizador\nmkdir -p api-eventos api-cotizaciones front/src collector\n\n(cd api-eventos && npm init -y && npm i express@4)\n(cd api-cotizaciones && npm init -y && npm i express@4)\n(cd front && npm init -y && npm pkg set type=module && npm i react@19 react-dom@19 vite@8 @vitejs/plugin-react@6)"]},
+{t:"API de eventos",x:["Es el catálogo: recibe un tipo y responde el <b>precio por persona</b>.", "No sabe nada de cotizaciones."],d:S(170,B(10,50,120,64,'GET /eventos','/boda'),A(130,82,168,82),B(170,50,110,64,'catálogo','',1),A(280,82,312,82,1),T(364,76,'Boda',{b:1}),T(364,98,'$120.000')),c:["api-eventos/index.js", "const express = require('express');\nconst app = express();\n\nconst EVENTOS = {\n  boda:       { nombre: 'Boda',        precioPersona: 120000 },\n  cumpleanos: { nombre: 'Cumpleaños',  precioPersona: 60000 },\n  empresa:    { nombre: 'Empresarial', precioPersona: 90000 },\n};\n\napp.get('/eventos/:tipo', async (req, res) => {\n  const evento = EVENTOS[req.params.tipo];\n  if (!evento) return res.status(404).json({ error: 'Evento no existe' });\n  res.json(evento);\n});\n\napp.listen(3002, () => console.log('api-eventos en 3002'));"]},
+{t:"API de cotizaciones",x:["Recibe el pedido, le pregunta el precio a eventos y calcula.", "Desde 100 personas aplica <b>10 % de descuento</b>."],d:S(200,B(10,20,190,54,'100 personas','del front'),B(10,116,190,54,'$120.000','de api-eventos'),A(200,47,244,82,1),A(200,143,244,108,1),B(246,62,164,66,'$10.800.000','ya con descuento',1)),c:["api-cotizaciones/index.js", "const express = require('express');\nconst app = express();\napp.use(express.json());\n\nconst EVENTOS_URL = process.env.EVENTOS_URL || 'http://localhost:3002';\n\napp.post('/api/cotizaciones', async (req, res) => {\n  const { tipo, personas } = req.body;\n\n  const r = await fetch(`${EVENTOS_URL}/eventos/${encodeURIComponent(tipo)}`);\n  if (!r.ok) return res.status(r.status).json(await r.json());\n  const evento = await r.json();\n\n  const total = calcularTotal(evento, personas);\n  res.json({ evento: evento.nombre, personas, total });\n});\n\nfunction calcularTotal(evento, personas) {\n  const subtotal = evento.precioPersona * personas;\n  return personas >= 100 ? subtotal * 0.9 : subtotal; // 10 % de descuento\n}\n\napp.listen(3001, () => console.log('api-cotizaciones en 3001'));"]},
+{t:"Front en React",x:["Un formulario y un fetch. Crea estos cuatro archivos.", "El <b>proxy</b> de Vite manda todo lo que empiece por /api al puerto 3001, así evitas problemas de CORS."],d:S(150,B(10,45,120,60,'navegador','/api/…'),A(130,75,158,75),B(160,45,100,60,'Vite','proxy',1),A(260,75,288,75,1),B(290,45,120,60,'cotizaciones','3001')),c:["front/", "// ===== front/index.html\n<!doctype html>\n<html lang=\"es\">\n  <head><meta charset=\"utf-8\" /><title>Cotizador de eventos</title></head>\n  <body><div id=\"root\"></div><script type=\"module\" src=\"/src/main.jsx\"><\/script></body>\n</html>\n\n// ===== front/vite.config.js\nimport { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\n\nexport default defineConfig({\n  plugins: [react()],\n  server: { proxy: { '/api': 'http://localhost:3001' } },\n});\n\n// ===== front/src/main.jsx\nimport { createRoot } from 'react-dom/client';\nimport App from './App.jsx';\n\ncreateRoot(document.getElementById('root')).render(<App />);\n\n// ===== front/src/App.jsx\nimport { useState } from 'react';\n\nexport default function App() {\n  const [tipo, setTipo] = useState('boda');\n  const [personas, setPersonas] = useState(100);\n  const [resultado, setResultado] = useState(null);\n\n  async function cotizar(e) {\n    e.preventDefault();\n    const r = await fetch('/api/cotizaciones', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({ tipo, personas }),\n    });\n    setResultado(await r.json());\n  }\n\n  return (\n    <form onSubmit={cotizar} style={{ fontFamily: 'sans-serif', display: 'grid', gap: 12, maxWidth: 320, margin: '40px auto' }}>\n      <h1>Cotizador de eventos</h1>\n      <select value={tipo} onChange={(e) => setTipo(e.target.value)}>\n        <option value=\"boda\">Boda</option>\n        <option value=\"cumpleanos\">Cumpleaños</option>\n        <option value=\"empresa\">Empresarial</option>\n      </select>\n      <input type=\"number\" min=\"1\" value={personas} onChange={(e) => setPersonas(Number(e.target.value))} />\n      <button>Cotizar</button>\n      {resultado?.total && <h2>Total: ${resultado.total.toLocaleString('es-CO')}</h2>}\n      {resultado?.error && <p>{resultado.error}</p>}\n    </form>\n  );\n}"],cap:"Son cuatro archivos: las líneas ===== indican dónde empieza cada uno y no se copian."},
+{t:"Pruébalo sin ojos",x:["Tres terminales, una por programa. Abre el puerto <b>5173</b> y cotiza.", "Funciona. Pero si un día tarda, ¿cuál de los tres tiene la culpa?"],d:I('img/cot-ui.png','Cotizador de eventos con total de 10.800.000'),c:["Tres terminales, desde cotizador/", "cd api-eventos && node index.js\n\ncd api-cotizaciones && node index.js\n\ncd front && npx vite"],cap:"Captura real del ejemplo funcionando."},
+{t:"Enciende Collector y Jaeger",x:["El mismo patrón del ejercicio 6, ahora con <b>dos salidas</b>: trazas a Jaeger y métricas para Prometheus.", "Lo nuevo es <code>cors</code>: el navegador también va a enviar datos y necesita permiso."],d:S(200,B(10,20,110,44,'front'),B(10,78,110,44,'cotizaciones'),B(10,136,110,44,'eventos'),A(120,42,168,84,1),A(120,100,168,100,1),A(120,158,168,116,1),B(170,62,110,76,'Collector','4318',1),A(280,84,308,58),A(280,116,308,142),B(310,30,100,50,'Jaeger','16686'),B(310,120,100,50,'métricas','8889')),c:["collector/config.yml y docker-compose.yml", "# ===== collector/config.yml\nreceivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint: 0.0.0.0:4317\n      http:\n        endpoint: 0.0.0.0:4318\n        cors:\n          allowed_origins: [\"http://localhost:5173\"]\n\nprocessors:\n  batch:\n\nexporters:\n  otlp:\n    endpoint: jaeger:4317\n    tls:\n      insecure: true\n  prometheus:\n    endpoint: 0.0.0.0:8889\n\nservice:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      processors: [batch]\n      exporters: [otlp]\n    metrics:\n      receivers: [otlp]\n      processors: [batch]\n      exporters: [prometheus]\n\n# ===== docker-compose.yml\nservices:\n  jaeger:\n    image: jaegertracing/all-in-one:1.57\n    ports:\n      - 16686:16686\n\n  otel-collector:\n    image: otel/opentelemetry-collector-contrib:0.109.0\n    command: [\"--config=/etc/otel/config.yml\"]\n    volumes:\n      - ./collector/config.yml:/etc/otel/config.yml\n    ports:\n      - 4317:4317\n      - 4318:4318\n      - 8889:8889\n    depends_on:\n      - jaeger\n\n# ===== terminal\n# docker compose up -d"],cap:"Antes apaga los ejercicios anteriores: usan los puertos 4317 y 16686."},
+{t:"Ojos para las dos APIs",x:["Igual que en el ejercicio 2: <b>no tocas index.js</b>, cambias cómo arranca.", "Cada API lleva su propio .env. Solo cambia el nombre."],d:S(200,F(20,14,380,116,'--require …/register',1),B(110,48,200,60,'index.js','sin cambios'),A(210,130,210,152,1),B(110,154,200,40,'Collector 4318')),c:["Terminal, en cada API", "# detén las APIs con Ctrl+C\ncd api-eventos   # luego repite en api-cotizaciones\nnpm i @opentelemetry/api@1.10 @opentelemetry/auto-instrumentations-node@0.85\n\ncat > .env <<EOF\nOTEL_SERVICE_NAME=api-eventos\nOTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318\nOTEL_METRICS_EXPORTER=otlp\nOTEL_METRIC_EXPORT_INTERVAL=5000\nOTEL_LOGS_EXPORTER=none\nEOF\n\nnode --env-file=.env --require @opentelemetry/auto-instrumentations-node/register index.js"],cap:"En api-cotizaciones escribe OTEL_SERVICE_NAME=api-cotizaciones."},
+{t:"Que la traza nazca en el navegador",x:["Esto es el <b>inject</b> del ejercicio 3: abres un span, metes traceparent en los headers y haces el fetch.", "Las APIs hacen el extract solas."],d:S(170,B(10,50,120,64,'clic','span cotizar',1),A(130,82,268,82,1),T(200,70,'traceparent',{n:1,b:1}),B(270,50,140,64,'cotizaciones','sigue la traza'),T(210,150,'mismo trace_id en los tres')),c:["front/src/telemetry.js", "// cd front && npm i @opentelemetry/api@1.10 @opentelemetry/core@3.2 @opentelemetry/resources@3.2 @opentelemetry/sdk-trace@3.2 @opentelemetry/exporter-trace-otlp-http@0.303\n\nimport { context, propagation, trace, SpanStatusCode } from '@opentelemetry/api';\nimport { W3CTraceContextPropagator } from '@opentelemetry/core';\nimport { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';\nimport { resourceFromAttributes } from '@opentelemetry/resources';\nimport { BatchSpanProcessor, TracerProvider } from '@opentelemetry/sdk-trace';\n\npropagation.setGlobalPropagator(new W3CTraceContextPropagator());\ntrace.setGlobalTracerProvider(new TracerProvider({\n  resource: resourceFromAttributes({ 'service.name': 'front-react' }),\n  spanProcessors: [\n    new BatchSpanProcessor({\n      exporter: new OTLPTraceExporter({ url: 'http://localhost:4318/v1/traces' }),\n    }),\n  ],\n}));\n\nconst tracer = trace.getTracer('front');\n\nexport async function fetchConTraza(nombre, url, opciones = {}) {\n  const span = tracer.startSpan(nombre);\n  const headers = { ...opciones.headers };\n  propagation.inject(trace.setSpan(context.active(), span), headers);\n  try {\n    const r = await fetch(url, { ...opciones, headers });\n    span.setAttribute('http.response.status_code', r.status);\n    if (!r.ok) span.setStatus({ code: SpanStatusCode.ERROR });\n    return r;\n  } catch (e) {\n    span.recordException(e);\n    span.setStatus({ code: SpanStatusCode.ERROR });\n    throw e;\n  } finally {\n    span.end();\n  }\n}"]},
+{t:"Usa el nuevo fetch",x:["En App.jsx cambian dos líneas. Cotiza de nuevo y espera <b>5 segundos</b>: los spans salen en lotes."],d:S(130,B(10,40,130,50,'fetch'),A(140,65,188,65,1),B(190,40,216,50,'fetchConTraza','',1)),c:["front/src/App.jsx", " import { useState } from 'react';\n+import { fetchConTraza } from './telemetry.js';\n \n \n // ...\n \n     e.preventDefault();\n-    const r = await fetch('/api/cotizaciones', {\n+    const r = await fetchConTraza('cotizar', '/api/cotizaciones', {\n       method: 'POST',"]},
+{t:"Agrega lo que importa del negocio",x:["Un <b>span</b> con los datos de la cotización y un <b>contador</b> por tipo de evento.", "No guardes nombres ni correos de clientes en los atributos."],d:S(190,R(20,36,380,'POST /api/cotizaciones',0),R(300,92,60,'calcular-total',1),T(20,150,'evento.tipo = boda',{a:'start',n:1}),T(20,174,'cotizacion.total = 10800000',{a:'start',n:1})),c:["api-cotizaciones/index.js", " const express = require('express');\n+const { trace, metrics } = require('@opentelemetry/api');\n+\n+const tracer = trace.getTracer('cotizaciones');\n+const contador = metrics.getMeter('cotizaciones').createCounter('cotizaciones_creadas');\n+\n const app = express();\n app.use(express.json());\n \n // ...\n \n   const evento = await r.json();\n \n-  const total = calcularTotal(evento, personas);\n+  const total = tracer.startActiveSpan('calcular-total', (span) => {\n+    const valor = calcularTotal(evento, personas);\n+    span.setAttributes({ 'evento.tipo': tipo, 'evento.personas': personas, 'cotizacion.total': valor });\n+    span.end();\n+    return valor;\n+  });\n+  contador.add(1, { tipo });\n   res.json({ evento: evento.nombre, personas, total });\n });"],o:"cotizaciones_creadas_total{job=\"api-cotizaciones\",tipo=\"boda\"} 2\ncotizaciones_creadas_total{job=\"api-cotizaciones\",tipo=\"empresa\"} 1",ot:"curl -s localhost:8889/metrics | grep cotizaciones_creadas"},
+{t:"Mira la petición completa",x:["Jaeger, puerto 16686, servicio <b>front-react</b>. Del clic al precio, todo en una sola traza.", "Verás también spans <code>middleware</code>: son los pasos internos de Express."],d:I('img/cot-traza.png','Traza en Jaeger que empieza en front-react y pasa por las dos APIs'),cap:"Captura real del ejemplo."},
+{t:"Encuentra al culpable",x:["Haz lento el evento empresarial, reinicia api-eventos y cotiza <b>Empresarial</b>.", "Los tres tardan 1,5 s, pero la barra más profunda delata a api-eventos. Los demás solo esperan."],d:I('img/cot-lenta.png','Traza lenta de 1,5 segundos en Jaeger'),c:["api-eventos/index.js", "   const evento = EVENTOS[req.params.tipo];\n+  if (req.params.tipo === 'empresa') await new Promise((ok) => setTimeout(ok, 1500));\n   if (!evento) return res.status(404).json({ error: 'Evento no existe' });"],o:"front-react       cotizar                 1513 ms\napi-cotizaciones  POST /api/cotizaciones  1506 ms\napi-eventos       GET /eventos/:tipo      1502 ms\napi-cotizaciones  calcular-total          0,02 ms",ot:"Tiempos reales de una prueba"},
+{t:"El Collector como pod",x:["El config.yml pasa a un <b>ConfigMap</b>, el contenedor a un <b>Deployment</b>, y un <b>Service</b> le da nombre.", "Aquí usa debug para que lo pruebes sin instalar Jaeger en el clúster."],d:S(190,B(10,60,120,64,'ConfigMap','config.yml',1),A(130,92,158,92,1),B(160,60,120,64,'Deployment','pod Collector',1),A(318,92,282,92,1),B(320,60,92,64,'Service','4318',1),T(210,160,'http://otel-collector:4318',{b:1})),c:["k8s/collector.yml", "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: otel-collector\ndata:\n  config.yml: |\n    receivers:\n      otlp:\n        protocols:\n          http:\n            endpoint: 0.0.0.0:4318\n    processors:\n      batch:\n    exporters:\n      debug:\n        verbosity: detailed\n    service:\n      pipelines:\n        traces:\n          receivers: [otlp]\n          processors: [batch]\n          exporters: [debug]\n        metrics:\n          receivers: [otlp]\n          processors: [batch]\n          exporters: [debug]\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: otel-collector\nspec:\n  replicas: 1\n  selector:\n    matchLabels: { app: otel-collector }\n  template:\n    metadata:\n      labels: { app: otel-collector }\n    spec:\n      containers:\n        - name: collector\n          image: otel/opentelemetry-collector-contrib:0.109.0\n          args: [\"--config=/etc/otel/config.yml\"]\n          ports:\n            - containerPort: 4318\n          volumeMounts:\n            - name: config\n              mountPath: /etc/otel\n      volumes:\n        - name: config\n          configMap:\n            name: otel-collector\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: otel-collector\nspec:\n  selector: { app: otel-collector }\n  ports:\n    - port: 4318"]},
+{t:"Las APIs como pods",x:["Cambia una sola idea: <b>localhost</b> pasa a ser el nombre del Service.", "api-eventos es igual con el puerto 3002 y sin EVENTOS_URL. Está en la carpeta k8s, junto con los demás manifiestos."],d:S(190,B(10,20,150,60,'api-cotizaciones','pod'),B(10,110,150,60,'api-eventos','pod'),A(85,80,85,108),A(160,50,248,84,1),A(160,140,248,106,1),B(250,62,160,66,'otel-collector','Service',1)),c:["k8s/api-cotizaciones.yml", "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: api-cotizaciones\nspec:\n  replicas: 1\n  selector:\n    matchLabels: { app: api-cotizaciones }\n  template:\n    metadata:\n      labels: { app: api-cotizaciones }\n    spec:\n      containers:\n        - name: api\n          image: TU_REGISTRO/api-cotizaciones:1.0\n          command: [\"node\", \"--require\", \"@opentelemetry/auto-instrumentations-node/register\", \"index.js\"]\n          ports:\n            - containerPort: 3001\n          env:\n            - name: EVENTOS_URL\n              value: http://api-eventos:3002\n            - name: OTEL_SERVICE_NAME\n              value: api-cotizaciones\n            - name: OTEL_EXPORTER_OTLP_ENDPOINT\n              value: http://otel-collector:4318\n            - name: OTEL_LOGS_EXPORTER\n              value: none\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: api-cotizaciones\nspec:\n  selector: { app: api-cotizaciones }\n  ports:\n    - port: 3001"],o:"kubectl apply -f k8s/\nkubectl port-forward svc/api-cotizaciones 3001\nkubectl logs deploy/otel-collector -f",ot:"Para desplegar y mirar",cap:"Cambia TU_REGISTRO por tu registro de imágenes. Los manifiestos se validaron contra el esquema de Kubernetes, pero no se desplegaron en un clúster."}]});
+window.X=X;
+
+const $=i=>document.getElementById(i);let done={};try{done=JSON.parse(localStorage.getItem('lfs148')||'{}')}catch{}
+let ex=0,st=0;
+const line=l=>{const d=l[0]==='+'?'n':'',m=l[0]==='-'&&l[1]!=='-';return `<span class="${d}"${m?' style="opacity:.6;text-decoration:line-through"':''}>${esc(l.slice(d||m?1:0))||' '}</span>`};
+const body=c=>c.split('\n').map(l=>/^\s*-\s+key:/.test(l)&&0?l:l);
+const dif=c=>c.split('\n').some(l=>l[0]==='+');
+// en un diff las lineas de contexto empiezan con un espacio que se quita al mostrar y copiar
+const ctx=c=>dif(c)&&c.split('\n').every(l=>!l||' +-#'.includes(l[0]));
+const show=c=>body(c).map(l=>ctx(c)&&l[0]===' '?line(l.slice(1)):l[0]==='-'&&!dif(c)?`<span>${esc(l)}</span>`:line(l)).join('');
+const copy=c=>dif(c)?body(c).filter(l=>l[0]!=='-').map(l=>l[0]==='+'||(ctx(c)&&l[0]===' ')?l.slice(1):l).join('\n'):c;
+window.copyText=copy;
+const draw=()=>{const E=X[ex],s=E.p[st];
+ $('nav').innerHTML=X.map((e,i)=>`<button data-i="${i}" ${i===ex?'aria-current="page"':''}>${e.n}</button>`).join('');
+ $('dots').innerHTML=E.p.map((p,i)=>`<button data-i="${i}" class="${done[E.id+i]?'ok':''}" ${i===st?'aria-current="step"':''} aria-label="Paso ${i+1}: ${esc(p.t)}">${i+1}</button>`).join('');
+ $('pic').innerHTML=s.d;$('ti').textContent=s.t;$('tx').innerHTML=s.x.map(p=>`<p>${p}</p>`).join('')+(s.cap?`<p class="cap">${esc(s.cap)}</p>`:'');
+ $('low').innerHTML=(s.c?`<figure><figcaption>${esc(s.c[0])}<button id="cp">Copiar</button></figcaption><pre tabindex="0">${show(s.c[1])}</pre></figure>`:'')+(s.o?`<figure class="out"><figcaption>${esc(s.ot||'Debes ver algo así')}</figcaption><pre tabindex="0">${s.o.split('\n').map(l=>`<span>${esc(l)||' '}</span>`).join('')}</pre></figure>`:'');
+ const cp=$('cp');if(cp)cp.onclick=()=>navigator.clipboard.writeText(copy(s.c[1])).then(()=>cp.textContent='Copiado',()=>cp.textContent='Selecciónalo a mano');
+ $('prev').disabled=!ex&&!st;$('next').textContent=ex===X.length-1&&st===E.p.length-1?'Terminado':st===E.p.length-1?'Listo, siguiente ejercicio':'Listo, siguiente';
+ $('nav').children[ex].scrollIntoView({block:'nearest',inline:'nearest'})};
+const go=(e,s,h=1)=>{ex=e;st=s;draw();if(h)location.hash=X[e].id+'-'+(s+1);try{localStorage.setItem('lfs148',JSON.stringify(done));localStorage.setItem('lfs148at',X[e].id+'-'+(s+1))}catch{}};
+const nx=()=>{done[X[ex].id+st]=1;st<X[ex].p.length-1?go(ex,st+1):ex<X.length-1?go(ex+1,0):go(ex,st);if(scrollY>200)scrollTo(0,0)},pv=()=>{st?go(ex,st-1):ex&&go(ex-1,X[ex-1].p.length-1)};
+const read=h=>{const m=/^#?([a-z]+)-(\d+)$/.exec(h||''),e=m?X.findIndex(x=>x.id===m[1]):-1;if(e<0||!X[e].p[m[2]-1])return false;go(e,m[2]-1,0);return true};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i,0)};$('dots').onclick=e=>{const b=e.target.closest('button');if(b)go(ex,+b.dataset.i)};
+$('next').onclick=nx;$('prev').onclick=pv;addEventListener('hashchange',()=>read(location.hash));
+addEventListener('keydown',e=>{if(e.target.closest('pre'))return;if(e.key==='ArrowRight')nx();if(e.key==='ArrowLeft')pv()});
+let at='';try{at=localStorage.getItem('lfs148at')}catch{}
+read(location.hash)||read(at)||draw();
+}
+</script></body></html>
